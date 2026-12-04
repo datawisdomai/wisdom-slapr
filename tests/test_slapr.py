@@ -236,6 +236,32 @@ MOCK_EVENT = {
             id="approval-survives-interleaved-comments",
         ),
         pytest.param(
+            [
+                Message(
+                    text="<@U111|alice> <@U222|bob> <https://github.com/example/repo/pull/42|Fix the thing>\n"
+                    "*Sent using* <@U333|Claude>",
+                    timestamp="yyyy-mm-dd",
+                )
+            ],
+            [Review(state="approved", user=_user("alice"))],
+            [],
+            ["test_approved"],
+            id="mentions-before-pr-link",
+        ),
+        pytest.param(
+            [
+                Message(
+                    text="<https://github.com/example/repo/pull/41|[1/2] First>\n"
+                    "<https://github.com/example/repo/pull/42|[2/2] Second> <@U111|alice>",
+                    timestamp="yyyy-mm-dd",
+                )
+            ],
+            [Review(state="approved", user=_user("alice"))],
+            [],
+            ["test_approved"],
+            id="pr-link-after-another-pr-link",
+        ),
+        pytest.param(
             [Message(text="Need :eyes: but I've got no PR URL", timestamp="yyyy-mm-dd")],
             [Review(state="approved", user=_user("alice"))],
             [],
